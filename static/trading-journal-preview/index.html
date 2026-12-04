@@ -148,15 +148,22 @@ h1{display:flex;align-items:center;gap:11px}
 
 .sub{font-size:11.5px;color:var(--muted);margin-top:7px;font-weight:500;line-height:1.45}
 
-/* Hyperliquid Portfolio layout: statistik kiri, equity kanan */
-.topgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--gap);margin-bottom:var(--gap);align-items:stretch}
-.topgrid .stats{margin-bottom:0;grid-template-columns:1fr 1fr;align-content:start}
+/* Hyperliquid Portfolio layout: PNL/Balance kiri, info tengah, chart kanan */
+.topgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3.4fr) minmax(0,5fr);gap:var(--gap);margin-bottom:var(--gap);align-items:stretch}
 .topgrid .panel{margin-bottom:0}
-#stats .card:first-child{grid-column:1/-1}
-#stats .card:first-child .val{font-size:34px}
+.hl-left{display:grid;grid-template-rows:1fr 1fr;gap:var(--gap)}
+.hl-left .card{display:flex;flex-direction:column;justify-content:center}
+.hl-left .val{font-size:32px}
+.irow{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.irow:last-child{border-bottom:none}
+.irow .k{color:var(--muted);font-size:13px}
+.irow .v{font-weight:700;font-size:13.5px;font-variant-numeric:tabular-nums;text-align:right}
+.eqhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.eqhead h2{margin-bottom:0}
+.eqhead #tfbar{margin-bottom:0}
 #equity{display:flex;flex-direction:column}
 #equity svg#chart{flex:1}
-@media(max-width:900px){.topgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.topgrid{grid-template-columns:1fr}.hl-left{grid-template-rows:none}}
 .tfbtn.active{background:rgba(151,252,228,.13);color:var(--accent);box-shadow:none}
 [data-theme="light"] .tfbtn.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 </style>
@@ -182,12 +189,19 @@ h1{display:flex;align-items:center;gap:11px}
 
 
 <div class="topgrid">
-<div class="stats" id="stats"></div>
+<div class="hl-left">
+  <div class="card" id="card-pnl"></div>
+  <div class="card" id="card-bal"></div>
+</div>
+
+<div class="panel" id="stats"></div>
 
 <div class="panel" id="equity" style="position:relative">
+  <div class="eqhead">
   <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 5-6"/></svg> Account Value</h2>
   <div id="tfbar">
     <button class="tfbtn" data-d="1">24H</button><button class="tfbtn" data-d="7">7D</button><button class="tfbtn" data-d="30">30D</button><button class="tfbtn active" data-d="ALL">ALL</button>
+  </div>
   </div>
   <svg id="chart" width="100%" height="250" viewBox="0 0 640 250"></svg>
   <div id="eqtip" style="display:none;position:absolute;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;pointer-events:none;z-index:5;white-space:nowrap;color:var(--text)"></div>
@@ -284,13 +298,23 @@ var _fd=D.trades.length?D.trades[D.trades.length-1].date.split('-'):null;
 var _sejak=_fd?('sejak '+ +_fd[2]+' '+_MON[+_fd[1]-1]+' '+_fd[0]):'';
 var _balN=parseFloat(s.bal), _pct=(_balN-100);
 var _rN=parseInt(s.rcount||'0');
+var _best=null,_worst=null;
+D.trades.forEach(function(t){ if(t.nofill) return; if(!_best||t.hasil>_best.hasil)_best=t; if(!_worst||t.hasil<_worst.hasil)_worst=t; });
+document.getElementById('card-pnl').innerHTML =
+ '<div class="lbl">Total P&amp;L</div><div class="val '+pnlCls+'">'+moneyID(pnlNum)+'</div><div class="sub">'+s.total+' trade \u00b7 '+_sejak+'</div>';
+document.getElementById('card-bal').innerHTML =
+ '<div class="lbl">Balance</div><div class="val">$'+idn(_balN)+'</div><div class="sub">dari modal $100 \u00b7 '+(_pct>=0?'+':'\u2212')+String(Math.abs(_pct).toFixed(1)).replace('.',',')+'%</div>';
+function irow(k,v,cls){ return '<div class="irow"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
 document.getElementById('stats').innerHTML =
- '<div class="card"><div class="lbl">Balance</div><div class="val">$'+idn(_balN)+'</div><div class="sub">dari modal $100 \u00b7 '+(_pct>=0?'+':'\u2212')+String(Math.abs(_pct).toFixed(1)).replace('.',',')+'%</div></div>'
-+'<div class="card"><div class="lbl">Total P&amp;L</div><div class="val '+pnlCls+'">'+moneyID(pnlNum)+'</div><div class="sub">'+s.total+' trade \u00b7 '+_sejak+'</div></div>'
-+'<div class="card"><div class="lbl">Win Rate</div><div class="val">'+wr+'%</div><div class="sub">'+s.w+' menang \u00b7 '+s.l+' kalah \u00b7 '+s.bep+' BEP</div></div>'
-+'<div class="card"><div class="lbl">Max Drawdown</div><div class="val neg">\u2212'+String(_mddp.toFixed(1)).replace('.',',')+'%</div><div class="sub">\u2212$'+idn(_mdd)+' dari puncak $'+idn(_peak)+'</div></div>'
-+'<div class="card"><div class="lbl">Avg R</div><div class="val '+(parseFloat(s.avgr)>=0?'pos':'neg')+'">'+String(s.avgr).replace('.',',')+'R</div><div class="sub">dari '+_rN+' trade yang ada R-nya</div></div>'
-+'<div class="card"><div class="lbl">Profit Factor</div><div class="val '+(parseFloat(s.pf)>=1?'pos':'neg')+'">'+String(s.pf).replace('.',',')+'</div><div class="sub">'+(parseFloat(s.pf)>=1?'di atas 1,0 \u2014 masih unggul':'di bawah 1,0 \u2014 masih rugi bersih')+'</div></div>';
+ '<h2 style="font-size:14px;margin-bottom:8px">Info Lainnya</h2>'
++ irow('Win Rate', wr+'%')
++ irow('Rekor', s.w+'W \u00b7 '+s.l+'L \u00b7 '+s.bep+' BEP')
++ irow('Max Drawdown', '\u2212'+String(_mddp.toFixed(1)).replace('.',',')+'% (\u2212$'+idn(_mdd)+')', 'neg')
++ irow('Avg R', String(s.avgr).replace('.',',')+'R', parseFloat(s.avgr)>=0?'pos':'neg')
++ irow('Profit Factor', String(s.pf).replace('.',','), parseFloat(s.pf)>=1?'pos':'neg')
++ irow('Trade dengan R', _rN+' dari '+s.total)
++ (_best? irow('Trade Terbaik', '+$'+idn(_best.hasil)+' (#'+_best.no+' '+_best.instr+')', 'pos') : '')
++ (_worst? irow('Trade Terburuk', '\u2212$'+idn(Math.abs(_worst.hasil))+' (#'+_worst.no+' '+_worst.instr+')', 'neg') : '');
 
 /* ---------- equity curve ---------- */
 function pDate(s){ var a=s.split('-'); return new Date(+a[0],+a[1]-1,+a[2]).getTime(); }
@@ -311,7 +335,7 @@ function tag(x,y,txt,color,W,C){
     +'<text x="'+x.toFixed(1)+'" y="'+(y+4.5)+'" fill="'+color+'" font-size="11" font-weight="700" text-anchor="middle">'+txt+'</text>';
 }
 function renderChart(){
-  var wrap=document.querySelector('.panel');
+  var wrap=document.getElementById('equity');
   var W=Math.max(320, wrap.clientWidth-36), H=250;
   var chart=document.getElementById('chart');
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
