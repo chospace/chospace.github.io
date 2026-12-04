@@ -366,21 +366,31 @@ function renderChart(){
     svg+='<line x1="'+PL+'" y1="'+gy+'" x2="'+(W-PR)+'" y2="'+gy+'" stroke="'+C.grid+'" stroke-width="1"/>'
       +'<text x="'+(PL-7)+'" y="'+(gy+4)+'" fill="'+C.txt+'" font-size="10" text-anchor="end">$'+gv.toFixed(0)+'</text>';
   }
-  svg+='<polygon points="'+PL+','+(PT+ih)+' '+eq.map(function(v,i){return X(i).toFixed(1)+','+Y(v).toFixed(1);}).join(' ')+' '+(W-PR)+','+(PT+ih)+'" fill="'+C.area+'"/>';
-  for(var i=1;i<eq.length;i++){
-    svg+='<line x1="'+X(i-1)+'" y1="'+Y(eq[i-1])+'" x2="'+X(i)+'" y2="'+Y(eq[i])+'" stroke="'+C.line+'" stroke-width="2" stroke-linecap="round"/>';
+  var pts=[[X(0),Y(eq[0])]];
+  for(var i=1;i<eq.length;i++){ pts.push([X(i),Y(eq[i-1])]); pts.push([X(i),Y(eq[i])]); }
+  svg+='<polygon points="'+PL+','+(PT+ih)+' '+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+' '+(W-PR)+','+(PT+ih)+'" fill="'+C.area+'"/>';
+  svg+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+'" fill="none" stroke="'+C.line+'" stroke-width="2"/>';
+  if(_tf==='ALL'){
+    var lastM=-1;
+    for(var i=1;i<eq.length;i++){
+      if(!tm[i]) continue;
+      var mm=+tm[i].date.split('-')[1];
+      if(mm!==lastM){ lastM=mm; svg+='<text x="'+X(i).toFixed(1)+'" y="'+(H-10)+'" fill="'+C.txt+'" font-size="10" text-anchor="middle">'+_MON[mm-1]+'</text>'; }
+    }
+  } else {
+    var step=Math.ceil(eq.length/Math.max(6,Math.floor(iw/72)));
+    for(var i=0;i<eq.length;i+=step){
+      if(i===imin||i===imax) continue;
+      var lbl = tm[i] ? '#'+tm[i].no : 'start';
+      svg+='<text x="'+X(i)+'" y="'+(H-10)+'" fill="'+C.txt+'" font-size="10" text-anchor="middle">'+lbl+'</text>';
+    }
   }
-  var step=Math.ceil(eq.length/Math.max(6,Math.floor(iw/72)));
-  for(var i=0;i<eq.length;i+=step){
-    if(i===imin||i===imax) continue;
-    var lbl = tm[i] ? '#'+tm[i].no : 'start';
-    svg+='<text x="'+X(i)+'" y="'+(H-10)+'" fill="'+C.txt+'" font-size="10" text-anchor="middle">'+lbl+'</text>';
-  }
+  var showDots = eq.length<=20;
   for(var i=0;i<eq.length;i++){
     var t=tm[i];
     var info=!t?'0|Start|Bal $'+idn(eq[i]):(t.no+'|#'+t.no+' '+t.instr+' '+t.arah+'|Hasil '+(t.hasil>=0?'+$':'−$')+Math.abs(t.hasil).toFixed(2)+' → Bal $'+eq[i].toFixed(2));
     var dc=!t?C.txt:(eq[i]>=eq[i-1]?C.up:C.down);
-    svg+='<circle class="eqdot" data-i="'+info+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(eq[i]).toFixed(1)+'" r="5.5" fill="'+C.dot+'" stroke="'+dc+'" stroke-width="2.5" style="cursor:pointer"/>';
+    svg+='<circle class="eqdot" data-i="'+info+'" cx="'+X(i).toFixed(1)+'" cy="'+Y(eq[i]).toFixed(1)+'" r="'+(showDots?5.5:9)+'" fill="'+(showDots?C.dot:'rgba(0,0,0,0)')+'" stroke="'+(showDots?dc:'none')+'" stroke-width="'+(showDots?2.5:0)+'" style="cursor:pointer"/>';
   }
   svg+=tag(X(imax),Y(max)-20,'▲ $'+max.toFixed(0),C.up,W,C)
      +tag(X(imin),Y(min)+26,'▼ $'+min.toFixed(0),C.down,W,C);
