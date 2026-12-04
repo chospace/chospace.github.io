@@ -179,13 +179,6 @@ h1{display:flex;align-items:center;gap:11px}
   <p class="sub">Briefing &amp; setup yang diuji di lab ini diterbitkan di <a href="https://chospace.github.io/briefspace/">briefspace</a></p>
   <p class="motto">"Disiplin mengelola risiko, bukan mengejar profit."</p>
 </header>
-<div class="secnav" id="secnav">
-  <a href="#stats">Ringkasan</a>
-  <a href="#equity">Equity</a>
-  <a href="#riwayat">Riwayat</a>
-  <a href="#weekly-panel">Evaluasi</a>
-  <a href="#lesson-panel">Pelajaran</a>
-</div>
 
 
 <div class="topgrid">
@@ -652,23 +645,6 @@ renderWeekly();
 if (D.changelog && D.changelog.length) {
   document.getElementById('ver-foot').textContent = 'v' + D.changelog[0].v;
 }
-
-/* ---------- sticky section nav ---------- */
-(function(){
-  var links = {};
-  document.querySelectorAll('#secnav a').forEach(function(a){ links[a.getAttribute('href').slice(1)] = a; });
-  var obs = new IntersectionObserver(function(es){
-    es.forEach(function(e){
-      if (e.isIntersecting) {
-        Object.values(links).forEach(function(a){ a.classList.remove('active'); });
-        var a = links[e.target.id]; if (a) a.classList.add('active');
-      }
-    });
-  }, {rootMargin: '-30% 0px -60% 0px'});
-  ['stats','equity','riwayat','weekly-panel','lesson-panel'].forEach(function(id){
-    var el = document.getElementById(id); if (el) obs.observe(el);
-  });
-})();
 
 /* ---------- Tradewire: sparkline KPI, gauge win rate, monthly returns ---------- */
 function twInit(){ if (window.__twDone) return; window.__twDone = true;
