@@ -73,6 +73,7 @@ tbody tr.trow:has(.tag.sell) td:nth-child(3) b{color:var(--red)}
 .rneg{color:var(--red);font-weight:700}
 #tfbar,#ttbar{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px;margin-bottom:12px}
 #tab-rows,#tab-pairs,#tab-cal{min-height:430px}
+.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px;margin-bottom:12px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cal-head b{font-size:14px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -205,9 +206,9 @@ h1{display:flex;align-items:center;gap:11px}
 <div class="panel table-wrap" id="riwayat">
   <h2>Riwayat & Statistik</h2>
   <div id="ttbar">
-    <button class="tfbtn active" data-tab="rows">Riwayat Trade</button><button class="tfbtn" data-tab="cal">Kalender</button><button class="tfbtn" data-tab="pairs">Per Pair</button><button class="tfbtn" data-tab="monthly">Bulanan</button>
+    <button class="tfbtn active" data-tab="cal">Kalender</button><button class="tfbtn" data-tab="rows">Riwayat Trade</button><button class="tfbtn" data-tab="pairs">Per Pair</button><button class="tfbtn" data-tab="monthly">Bulanan</button>
   </div>
-  <div id="tab-rows">
+  <div id="tab-rows" style="display:none">
   <table>
     <thead><tr><th>#</th><th>Tanggal</th><th>Pair</th><th>Arah</th><th>Entry</th><th>Lot</th><th>Hasil</th><th>R</th></tr></thead>
     <tbody id="rows"></tbody>
@@ -223,7 +224,7 @@ h1{display:flex;align-items:center;gap:11px}
     <tbody id="pair-rows"></tbody>
   </table>
   </div>
-  <div id="tab-cal" style="display:none">
+  <div id="tab-cal">
     <div id="cal-body"></div>
   </div>
   <div id="tab-monthly" style="display:none">
@@ -551,7 +552,74 @@ document.querySelectorAll('#ttbar .tfbtn').forEach(function(b){
 
 /* ---------- kalender P&L ---------- */
 var _dayPnl = {};
-D.trades.forEach(function(t){ _dayPnl[t.date] = (_dayPnl[t.date] || 0) + t.hasil; });
+var _dayCnt = {};
+D.trades.forEach(function(t){ _dayPnl[t.date] = (_dayPnl[t.date] || 0) + t.hasil; _dayCnt[t.date] = (_dayCnt[t.date] || 0) + 1; });
+var _calMode = 'month';
+var _weekAnchor = null;
+(function(){
+  var latest = D.trades.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0];
+  var dp = latest.date.split('-');
+  var d = new Date(+dp[0], +dp[1] - 1, +dp[2]);
+  d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+  _weekAnchor = d;
+})();
+function calHead(title){
+  return '<div class="cal-head"><button class="tfbtn" id="cal-prev">‹</button>'
+    + '<b>'+title+'</b>'
+    + '<button class="tfbtn" id="cal-next">›</button></div>'
+    + '<div class="seg"><button class="tfbtn'+(_calMode==='month'?' active':'')+'" data-m="month">Bulan</button><button class="tfbtn'+(_calMode==='week'?' active':'')+'" data-m="week">Minggu</button></div>';
+}
+function wireCalNav(prevFn, nextFn){
+  document.getElementById('cal-prev').addEventListener('click', prevFn);
+  document.getElementById('cal-next').addEventListener('click', nextFn);
+  document.querySelectorAll('.seg .tfbtn').forEach(function(b){
+    b.addEventListener('click', function(){ _calMode = b.getAttribute('data-m'); renderCal(); });
+  });
+}
+function renderWeekCal(){
+  var mon = new Date(_weekAnchor);
+  var days = [];
+  for (var i = 0; i < 7; i++) { var d = new Date(mon); d.setDate(mon.getDate() + i); days.push(d); }
+  function key(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+  var maxV = 1;
+  Object.keys(_dayPnl).forEach(function(k){ var v = Math.abs(_dayPnl[k]); if (v > maxV) maxV = v; });
+  var sun = days[6];
+  var title = days[0].getDate() + ' ' + _MON[days[0].getMonth()] + ' – ' + sun.getDate() + ' ' + _MON[sun.getMonth()] + ' ' + sun.getFullYear();
+  var html = calHead(title);
+  html += '<div class="cal-grid">';
+  ['Sen','Sel','Rab','Kam','Jum','Sab','Min'].forEach(function(dn){ html += '<div class="cal-dn">'+dn+'</div>'; });
+  days.forEach(function(d){
+    var k = key(d), v = _dayPnl[k], cnt = _dayCnt[k] || 0;
+    var style = '', inner = '<span class="cal-n">'+d.getDate()+'</span>';
+    if (v !== undefined) {
+      var pos = v >= 0;
+      var alpha = Math.min(0.85, 0.18 + 0.67 * Math.abs(v) / maxV).toFixed(2);
+      var col = pos ? '46,230,168' : '255,107,138';
+      style = ' style="background:rgba('+col+','+alpha+');min-height:86px"';
+      inner += '<span style="font-size:11px;color:var(--muted)">'+cnt+' trade</span>';
+      inner += '<span class="cal-v">'+(pos ? '+$' : '−$')+idn(Math.abs(v),0)+'</span>';
+    } else {
+      style = ' style="min-height:86px"';
+    }
+    html += '<div class="cal-day"'+style+'>'+inner+'</div>';
+  });
+  html += '</div>';
+  var w = 0, l = 0, bep = 0, pnl = 0, n = 0;
+  D.trades.forEach(function(t){
+    if (t.date >= key(days[0]) && t.date <= key(sun)) { n++; pnl += t.hasil; if (t.hasil > 0) w++; else if (t.hasil < 0) l++; else bep++; }
+  });
+  var wr = n ? Math.round(w / n * 100) : 0;
+  html += '<div class="cal-sum" style="margin-bottom:0;margin-top:10px">'
+    + '<div><div class="lbl">Total PnL</div><div class="val">'+fmtM(pnl)+'</div></div>'
+    + '<div><div class="lbl">Rekor Minggu Ini</div><div class="val"><span class="pos">'+w+'W</span>/<span class="neg">'+l+'L</span>/'+bep+'BEP · '+n+' trade</div></div>'
+    + '<div class="c3"><div class="lbl">Win Rate</div><div class="val">'+wr+'%</div></div>'
+    + '</div>';
+  document.getElementById('cal-body').innerHTML = html;
+  wireCalNav(
+    function(){ _weekAnchor.setDate(_weekAnchor.getDate() - 7); renderCal(); },
+    function(){ _weekAnchor.setDate(_weekAnchor.getDate() + 7); renderCal(); }
+  );
+}
 var _calY, _calM;
 (function(){
   var latest = D.trades.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0];
@@ -561,14 +629,13 @@ var _calY, _calM;
 var _monNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 function fmtM(v){ return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+$':'\u2212$')+idn(Math.abs(v))+'</span>'; }
 function renderCal(){
+  if (_calMode === 'week') { renderWeekCal(); return; }
   var first = new Date(_calY, _calM, 1);
   var startDay = first.getDay();
   var daysIn = new Date(_calY, _calM + 1, 0).getDate();
   var maxV = 1;
   Object.keys(_dayPnl).forEach(function(k){ var v = Math.abs(_dayPnl[k]); if (v > maxV) maxV = v; });
-  var html = '<div class="cal-head"><button class="tfbtn" id="cal-prev">\u2039</button>'
-    + '<b>'+_monNames[_calM]+' '+_calY+'</b>'
-    + '<button class="tfbtn" id="cal-next">\u203a</button></div>';
+  var html = calHead(_monNames[_calM]+' '+_calY);
   var mTotal = 0, mWin = 0, mWinAmt = 0, mLoss = 0, mLossAmt = 0;
   Object.keys(_dayPnl).forEach(function(k){
     var dp = k.split('-');
@@ -589,7 +656,7 @@ function renderCal(){
     if (v !== undefined) {
       var pos = v >= 0;
       var alpha = Math.min(0.85, 0.18 + 0.67 * Math.abs(v) / maxV).toFixed(2);
-      var col = pos ? '74,222,128' : '248,113,113';
+      var col = pos ? '46,230,168' : '255,107,138';
       style = ' style="background:rgba('+col+','+alpha+')"';
       inner += '<span class="cal-v">'+(pos ? '+$' : '\u2212$')+idn(Math.abs(v),0)+'</span>';
     }
@@ -602,8 +669,10 @@ function renderCal(){
     + '<div class="c3"><div class="lbl">Loss Days/Amount</div><div class="val"><span class="neg">'+mLoss+'</span>/'+fmtM(mLossAmt)+'</div></div>'
     + '</div>';
   document.getElementById('cal-body').innerHTML = html;
-  document.getElementById('cal-prev').addEventListener('click', function(){ _calM--; if (_calM < 0) { _calM = 11; _calY--; } renderCal(); });
-  document.getElementById('cal-next').addEventListener('click', function(){ _calM++; if (_calM > 11) { _calM = 0; _calY++; } renderCal(); });
+  wireCalNav(
+    function(){ _calM--; if (_calM < 0) { _calM = 11; _calY--; } renderCal(); },
+    function(){ _calM++; if (_calM > 11) { _calM = 0; _calY++; } renderCal(); }
+  );
 }
 renderCal();
 
