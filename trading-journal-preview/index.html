@@ -558,6 +558,23 @@ var _dayCnt = {};
 D.trades.forEach(function(t){ _dayPnl[t.date] = (_dayPnl[t.date] || 0) + t.hasil; _dayCnt[t.date] = (_dayCnt[t.date] || 0) + 1; });
 var _dayWL = {};
 D.trades.forEach(function(t){ var m = _dayWL[t.date] || (_dayWL[t.date] = {w:0, l:0}); if (t.hasil > 0) m.w++; else if (t.hasil < 0) m.l++; });
+function calHead(title){
+  return '<div class="cal-head"><button class="tfbtn" id="cal-prev">\u2039</button>'
+    + '<b>'+title+'</b>'
+    + '<button class="tfbtn" id="cal-next">\u203a</button></div>';
+}
+function wireCalNav(prevFn, nextFn){
+  document.getElementById('cal-prev').addEventListener('click', prevFn);
+  document.getElementById('cal-next').addEventListener('click', nextFn);
+}
+var _calY, _calM;
+(function(){
+  var latest = D.trades.slice().sort(function(a,b){ return a.date < b.date ? 1 : -1; })[0];
+  var dp = latest.date.split('-');
+  _calY = +dp[0]; _calM = +dp[1] - 1;
+})();
+var _monNames = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+function fmtM(v){ return '<span class="'+(v>=0?'pos':'neg')+'">'+(v>=0?'+$':'\u2212$')+idn(Math.abs(v))+'</span>'; }
 function renderCal(){
   var first = new Date(_calY, _calM, 1);
   var startDay = first.getDay();
