@@ -277,7 +277,7 @@ var _rN=parseInt(s.rcount||'0');
 var _best=null,_worst=null;
 D.trades.forEach(function(t){ if(t.nofill) return; if(!_best||t.hasil>_best.hasil)_best=t; if(!_worst||t.hasil<_worst.hasil)_worst=t; });
 document.getElementById('card-pnl').innerHTML =
- '<div class="lbl">Total P&amp;L</div><div class="val '+pnlCls+'">'+moneyID(pnlNum)+'</div><div class="sub">'+s.total+' trade \u00b7 '+_sejak+'</div>';
+ '<div class="lbl">Total P&amp;L</div><div class="val '+pnlCls+'">'+moneyID(pnlNum)+'</div><div class="sub">'+s.total+' trade</div>';
 document.getElementById('card-bal').innerHTML =
  '<div class="lbl">Balance</div><div class="val">$'+idn(_balN)+'</div><div class="sub">dari modal $100 \u00b7 '+(_pct>=0?'+':'\u2212')+String(Math.abs(_pct).toFixed(1)).replace('.',',')+'%</div>';
 function irow(k,v,cls){ return '<div class="irow"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
@@ -288,7 +288,7 @@ document.getElementById('stats').innerHTML =
 + irow('Max Drawdown', '\u2212'+String(_mddp.toFixed(1)).replace('.',',')+'% (\u2212$'+idn(_mdd)+')', 'neg')
 + irow('Avg R', String(s.avgr).replace('.',',')+'R', parseFloat(s.avgr)>=0?'pos':'neg')
 + irow('Profit Factor', String(s.pf).replace('.',','), parseFloat(s.pf)>=1?'pos':'neg')
-+ irow('Trade dengan R', _rN+' dari '+s.total)
++ irow('Trade dengan R', _rN)
 + (_best? irow('Trade Terbaik', '+$'+idn(_best.hasil)+' (#'+_best.no+' '+_best.instr+')', 'pos') : '')
 + (_worst? irow('Trade Terburuk', '\u2212$'+idn(Math.abs(_worst.hasil))+' (#'+_worst.no+' '+_worst.instr+')', 'neg') : '');
 
@@ -385,14 +385,6 @@ function renderChart(){
     });
     d.addEventListener('mouseleave',function(){ tip.style.display='none'; });
   });
-  var pk=eq[0], mdd=0, mddPk=eq[0];
-  eq.forEach(function(v){ if(v>pk){pk=v;} var dd=pk-v; if(dd>mdd){mdd=dd;mddPk=pk;} });
-  var best=f.reduce(function(a,b){return b.hasil>a.hasil?b:a;},f[0]);
-  var worst=f.reduce(function(a,b){return b.hasil<a.hasil?b:a;},f[0]);
-  document.getElementById('eqinfo').innerHTML=
-    'Max drawdown: <b class="neg">-$'+idn(mdd)+'</b> ('+idn(mdd/mddPk*100,1)+'% dari $'+idn(mddPk,0)+')'
-    +' &nbsp;·&nbsp; Terbaik: <b class="pos">+$'+idn(best.hasil)+'</b> (#'+best.no+' '+best.instr+')'
-    +' &nbsp;·&nbsp; Terburuk: <b class="neg">-$'+idn(Math.abs(worst.hasil))+'</b> (#'+worst.no+' '+worst.instr+')';
 }
 renderChart();
 var _rt; window.addEventListener('resize',function(){ clearTimeout(_rt); _rt=setTimeout(renderChart,200); });
