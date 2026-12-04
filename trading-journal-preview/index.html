@@ -15,7 +15,7 @@ FORMAT DATA (wajib):
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Trading Journal | /chospace</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%231c1c1c%22/%3E%0A%3Cpath%20d%3D%22M14%2044%20L28%2028%20L36%2036%20L50%2018%22%20stroke%3D%22%234ade80%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M40%2018%20L50%2018%20L50%2028%22%20stroke%3D%22%234ade80%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%0A%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%230A181D%22/%3E%0A%3Cpath%20d%3D%22M14%2044%20L28%2028%20L36%2036%20L50%2018%22%20stroke%3D%22%232EE6A8%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3Cpath%20d%3D%22M40%2018%20L50%2018%20L50%2028%22%20stroke%3D%22%232EE6A8%22%20stroke-width%3D%225%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%0A%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -32,24 +32,17 @@ FORMAT DATA (wajib):
 *{box-sizing:border-box;margin:0;padding:0}
 body{background:var(--bg);color:var(--text);font-family:"Manrope",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   padding:30px 16px 44px;max-width:1180px;margin:0 auto;line-height:1.5}
-[data-theme="dark"] body, body{
-  background-image:radial-gradient(1100px 520px at 88% -10%, rgba(70,216,196,.08), rgba(70,216,196,0) 60%),
-    radial-gradient(900px 620px at -12% 108%, rgba(70,216,196,.05), rgba(70,216,196,0) 60%);
-  background-attachment:fixed}
-[data-theme="light"] body{background-image:none}
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline}
 header{margin-bottom:var(--gap)}
-h1{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px}
-.sub{color:var(--muted);font-size:14px;margin-bottom:14px}
-.motto{font-style:italic;color:var(--accent);font-size:15px;
-  border-left:3px solid var(--accent);padding-left:12px;margin:0}
-.brand-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
-  color:var(--accent);border:1px solid var(--accent);border-radius:20px;padding:5px 16px;margin-bottom:12px}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:var(--gap)}
+h1{font-size:30px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;display:flex;align-items:center;gap:11px}
+.sub{color:var(--muted);font-size:13px;font-weight:500;line-height:1.55;margin:7px 0 0}
+.card .sub{font-size:12px;margin-top:6px}
+.motto{font-style:italic;color:var(--muted);font-size:14px;
+  border-left:3px solid var(--line);padding-left:12px;margin:14px 0 0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px;text-align:left}
 .card .lbl{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-bottom:8px;font-weight:600}
-.card .val{font-size:26px;font-weight:800;letter-spacing:-.5px}
+.card .val{font-size:26px;font-weight:800;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
 .pos{color:var(--green)} .neg{color:var(--red)}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--pad);margin-bottom:var(--gap)}
 .panel h2{font-size:16px;font-weight:700;margin-bottom:14px;display:flex;align-items:center;gap:8px}
@@ -60,9 +53,7 @@ th{color:var(--muted);font-weight:600;font-size:10.5px;text-transform:uppercase;
 tbody tr:hover td{background:var(--card2)}
 tbody tr:last-child td{border-bottom:none}
 td.num{font-variant-numeric:tabular-nums}
-.tag{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700}
-.tag.sell{background:rgba(248,113,113,.14);color:var(--red)}
-.tag.buy{background:rgba(48,222,171,.14);color:var(--green)}
+.tag{display:inline-block;font-size:11px;font-weight:700}
 /* Hyperliquid-style: arah = teks berwarna polos, nama pair ikut warna arah */
 #rows .tag{background:none;padding:0;font-size:12.5px;border-radius:0}
 #rows .tag.buy{color:var(--green)}
@@ -73,7 +64,6 @@ tbody tr.trow:has(.tag.sell) td:nth-child(3) b{color:var(--red)}
 .rneg{color:var(--red);font-weight:700}
 #tfbar,#ttbar{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px;margin-bottom:12px}
 #tab-rows,#tab-pairs,#tab-cal{min-height:430px}
-.seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:20px;padding:3px;margin-bottom:12px}
 .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .cal-head b{font-size:14px}
 .cal-grid{display:grid;grid-template-columns:repeat(7,1fr) 1.6fr;gap:6px}
@@ -87,11 +77,10 @@ tbody tr.trow:has(.tag.sell) td:nth-child(3) b{color:var(--red)}
 .cal-sum{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;background:var(--card2);
   border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:10px}
 .cal-sum .lbl{font-size:11px;color:var(--muted)}
-.cal-sum .val{font-size:15px;font-weight:800;margin-top:3px;white-space:nowrap}
+.cal-sum .val{font-size:15px;font-weight:800;margin-top:3px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cal-sum .c3{text-align:right}.tfbtn{background:transparent;border:none;border-radius:16px;
   padding:5px 16px;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);margin:0;transition:all .15s}
 .tfbtn:hover{color:var(--text)}
-.tfbtn.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
 #eqinfo{margin-top:12px;font-size:13px;color:var(--muted);line-height:1.9}
 #eqtip{box-shadow:0 4px 16px rgba(0,0,0,.5)}
 .lesson{border-left:3px solid var(--red);background:var(--card2);border-radius:0 8px 8px 0;
@@ -122,34 +111,19 @@ nav a.brand:hover{text-decoration:none;color:var(--accent)}
 }
 
 .panel h2 svg{color:var(--accent);flex:none}
-.logo{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:rgba(125,211,252,.12);color:var(--accent);vertical-align:-9px;margin-right:11px}
-[data-theme="light"] .logo{background:rgba(3,105,161,.09)}
+.logo{display:inline-flex;align-items:center;justify-content:center;flex:none;width:38px;height:38px;border-radius:11px;background:rgba(151,252,228,.10);color:var(--accent)}
+[data-theme="light"] .logo{background:rgba(14,159,126,.10)}
 .drow td{animation:fadeSlide .18s ease}
 @keyframes fadeSlide{from{opacity:0}to{opacity:1}}
 
 html{scroll-behavior:smooth}
-.secnav{position:sticky;top:0;z-index:20;display:flex;gap:4px;background:rgba(10,24,29,.88);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:0;margin-bottom:20px}
-[data-theme="light"] .secnav{background:rgba(237,241,247,.88)}
-.secnav a{flex:1;text-align:center;padding:11px 4px;font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-1px}
-.secnav a:hover{color:var(--text);text-decoration:none}
-.secnav a.active{color:var(--text);border-bottom-color:var(--accent)}
-.panel,#stats{scroll-margin-top:72px}
-@media(max-width:560px){.secnav a{font-size:11.5px;padding:7px 2px}}
-
 /* Tradewire additions */
-#stats .val{font-size:29px;font-weight:800;letter-spacing:-.01em}
-.secnav a.active{border-bottom-color:var(--green)}
 .mtable{width:100%;border-collapse:separate;border-spacing:3px;font-size:12.5px}
 .mtable th{color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.06em;padding:4px 6px;text-align:right}
 .mtable th:first-child{text-align:left}
 .mtable td{padding:8px 6px;border-radius:8px;text-align:right;font-weight:700;background:var(--card2);color:var(--muted)}
 .mtable td.yr{background:transparent;text-align:left;color:var(--text);font-weight:800}
 .mtable td.has{color:var(--text)}
-
-h1{display:flex;align-items:center;gap:11px}
-.logo{display:inline-flex;align-items:center;justify-content:center;flex:none}
-
-.sub{font-size:11.5px;color:var(--muted);margin-top:7px;font-weight:500;line-height:1.45}
 
 /* Hyperliquid Portfolio layout: PNL/Balance kiri, info tengah, chart kanan */
 .topgrid{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3.4fr) minmax(0,5fr);gap:var(--gap);margin-bottom:var(--gap);align-items:stretch}
@@ -234,9 +208,6 @@ h1{display:flex;align-items:center;gap:11px}
   </div>
 </div>
 
-
-</div>
-
 <div class="panel" id="weekly-panel" style="display:none">
   <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg> Evaluasi Mingguan</h2>
   <div id="weekly-list"></div>
@@ -279,7 +250,7 @@ document.getElementById('themetoggle').addEventListener('click',function(){
 function CC(){
   var light=document.documentElement.getAttribute('data-theme')==='light';
   return light
-    ? {grid:'#e7dcc3', txt:'#6b6257', up:'#15803d', down:'#b91c1c', dot:'#fbf7ec', tagbg:'#fbf7ec', area:'rgba(139,32,32,.05)', line:'#1d2733'}
+    ? {grid:'#C7D3E4', txt:'#54647C', up:'#0E9F7E', down:'#E34F65', dot:'#ffffff', tagbg:'#ffffff', area:'rgba(14,159,126,.06)', line:'#1D2733'}
     : {grid:'#1E3B44', txt:'#7FA0A8', up:'#2EE6A8', down:'#FF6B8A', dot:'#10222A', tagbg:'#0A181D', area:'rgba(151,252,228,.05)', line:'#E9F5F3'};
 }
 /* ---------- stat cards ---------- */
@@ -302,7 +273,7 @@ document.getElementById('card-bal').innerHTML =
  '<div class="lbl">Balance</div><div class="val">$'+idn(_balN)+'</div><div class="sub">dari modal $100 \u00b7 '+(_pct>=0?'+':'\u2212')+String(Math.abs(_pct).toFixed(1)).replace('.',',')+'%</div>';
 function irow(k,v,cls){ return '<div class="irow"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
 document.getElementById('stats').innerHTML =
- '<h2 style="font-size:14px;margin-bottom:8px">Info Lainnya</h2>'
+ '<h2>Info Lainnya</h2>'
 + irow('Win Rate', wr+'%')
 + irow('Rekor', s.w+'W \u00b7 '+s.l+'L \u00b7 '+s.bep+' BEP')
 + irow('Max Drawdown', '\u2212'+String(_mddp.toFixed(1)).replace('.',',')+'% (\u2212$'+idn(_mdd)+')', 'neg')
@@ -439,7 +410,7 @@ function detailHtml(t){
   var chips = '';
   if (p.setup) chips += '<span class="tag" style="background:rgba(127,127,127,.15)">'+esc(p.setup)+'</span> ';
   if (p.sesi) chips += '<span class="tag" style="background:rgba(127,127,127,.15)">'+esc(p.sesi)+'</span> ';
-  if (t.against_brief) chips += '<span class="tag" style="background:rgba(220,60,60,.15);color:#e0655a">🚩 Lawan briefing</span>';
+  if (t.against_brief) chips += '<span style="color:var(--red);font-weight:700;font-size:12px">🚩 Lawan briefing</span>';
   var grid = '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px 14px;margin:10px 0 4px">'
     + fld('Entry', idNumStr(t.entry)) + fld('SL', esc(idTok(t.sl))) + fld('TP', esc(idTok(t.tp)))
     + fld('Lot', idNumStr(t.size)) + fld('Risk', esc(idTok(t.risk))) + fld('R', t.rr==='-'?'—':esc(String(t.rr).replace('.',','))) + '</div>';
@@ -649,7 +620,7 @@ function renderWeekly(){
     var ot = wk.overtrade_days > 0 ? ' · <span class="neg">⚠️ '+wk.overtrade_days+' hari overtrade</span>' : '';
     var ab = wk.against_brief > 0 ? ' · <span class="neg">🚩 '+wk.against_brief+' lawan briefing</span>' : '';
     var note = wk.note ? '<div style="margin-top:8px;font-size:13px;color:var(--muted);font-style:italic">📝 '+wk.note+'</div>' : '';
-    var roast = wk.roast ? '<div style="margin-top:10px;padding:10px 12px;border-left:3px solid #e0655a;background:rgba(224,101,90,.07);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.65">🔥 '+fmtNote(wk.roast).replace(/\n/g,'<br>')+'</div>' : '';
+    var roast = wk.roast ? '<div style="margin-top:10px;padding:10px 12px;border-left:3px solid var(--red);background:rgba(255,107,138,.07);border-radius:0 8px 8px 0;font-size:13.5px;line-height:1.65">🔥 '+fmtNote(wk.roast).replace(/\n/g,'<br>')+'</div>' : '';
     return '<div style="border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:var(--card2)">'
       + '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px">'
       + '<b style="font-size:15px">'+wk.label+'</b>'
@@ -698,7 +669,7 @@ function twInit(){ if (window.__twDone) return; window.__twDone = true;
         else {
           tot += v;
           var al = (0.10 + 0.28 * Math.abs(v) / maxAbs).toFixed(2);
-          var bg = v >= 0 ? 'background:rgba(48,222,171,' + al + ')' : 'background:rgba(255,89,114,' + al + ')';
+          var bg = v >= 0 ? 'background:rgba(46,230,168,' + al + ')' : 'background:rgba(255,107,138,' + al + ')';
           cells += '<td class="has" style="' + bg + '">' + moneyID(v) + '</td>';
         }
       }
