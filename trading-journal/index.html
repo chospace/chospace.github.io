@@ -225,7 +225,7 @@ html{scroll-behavior:smooth}
   </div>
   <div id="tab-sesi" style="display:none">
     <div id="sesi-body"></div>
-    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Berdasarkan sesi killzone saat entry, dari data yang sama dengan tab Disiplin. Jendela killzone (WIB) mengikuti DST AS: musim panas — Asian 07–11, London 13–16, NY 18–21; musim dingin — Asian 08–12, London 14–17, NY 19–22. Trade di luar sesi tidak dihitung di sini — lihat baris Luar killzone di tab Disiplin.</p>
+    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Berdasarkan sesi killzone saat entry, dari data yang sama dengan tab Disiplin. Jendela killzone (WIB) mengikuti DST AS: musim panas — Asian 07–11, London 13–16, NY 18–21; musim dingin — Asian 08–12, London 14–17, NY 19–22. Baris Di luar sesi = trade yang dibuka di luar semua killzone (di tab Disiplin tampil sebagai Luar killzone) — disertakan supaya rincian di tab ini klop dengan total akun.</p>
   </div>
   <div id="tab-arah" style="display:none">
     <div id="arah-body"></div>
@@ -330,7 +330,8 @@ document.getElementById('stats').innerHTML =
   if (sb && d.sesi) {
     sb.innerHTML = drow('Asian', d.sesi.Asian)
       + drow('London', d.sesi.London)
-      + drow('New York', d.sesi.NY);
+      + drow('New York', d.sesi.NY)
+      + drow('Di luar sesi', d.luar);
   }
   var ab = document.getElementById('arah-body');
   if (ab && d.arah) {
