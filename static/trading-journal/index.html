@@ -442,7 +442,10 @@ function renderChart(){
   svg+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="7.5" fill="'+LC+'" opacity="0.22"/>'
      +'<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3.5" fill="'+LC+'" stroke="'+C.dot+'" stroke-width="1.5"/>';
   var lvY = ly-14; if(lvY<10) lvY=ly+20;
-  svg+='<text x="'+(W-2)+'" y="'+lvY.toFixed(1)+'" fill="'+LC+'" font-size="12.5" font-weight="800" text-anchor="end">$'+idn(eq[eq.length-1])+'</text>';
+  var lvTxt = '$'+idn(eq[eq.length-1]);
+  var lvW = lvTxt.length*7.4+14;
+  svg+='<rect x="'+(W-2-lvW).toFixed(1)+'" y="'+(lvY-13.5).toFixed(1)+'" width="'+lvW.toFixed(1)+'" height="19" rx="5" fill="'+C.tagbg+'" stroke="'+C.grid+'"/>'
+     +'<text x="'+(W-9)+'" y="'+lvY.toFixed(1)+'" fill="'+LC+'" font-size="12.5" font-weight="800" text-anchor="end">'+lvTxt+'</text>';
   chart.innerHTML=svg;
   var chg=eq[eq.length-1]-eq[0], pct=eq[0]? (chg/eq[0]*100):0;
   infoEl.innerHTML='Periode ini: <b class="'+(chg>=0?'pos':'neg')+'">'+moneyID(chg)+' ('+(chg>=0?'+':'−')+idn(Math.abs(pct),1)+'%)</b>'
