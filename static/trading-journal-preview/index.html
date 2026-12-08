@@ -149,6 +149,8 @@ html{scroll-behavior:smooth}
 .eqhead #tfbar{margin-bottom:0}
 #equity{display:flex;flex-direction:column;overflow:hidden}
 #equity svg#chart{flex:1}
+@keyframes eqfadein{from{opacity:0}to{opacity:1}}
+.eqfade{animation:eqfadein .45s ease both}
 @media(max-width:900px){.topgrid{grid-template-columns:1fr}.hl-left{grid-template-rows:none}}
 .tfbtn.active{background:rgba(151,252,228,.13);color:var(--accent);box-shadow:none}
 [data-theme="light"] .tfbtn.active{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
@@ -301,6 +303,22 @@ document.getElementById('card-pnl').innerHTML =
  '<div class="lbl">Total P&amp;L</div><div class="val '+pnlCls+'">'+moneyID(pnlNum)+'</div><div class="sub">'+s.total+' trade</div>';
 document.getElementById('card-bal').innerHTML =
  '<div class="lbl">Balance</div><div class="val">$'+idn(_balN)+'</div><div class="sub">dari modal $100 \u00b7 '+(_pct>=0?'+':'\u2212')+String(Math.abs(_pct).toFixed(1)).replace('.',',')+'%</div>';
+/* count-up halus dua kartu angka utama — mati bila prefers-reduced-motion */
+var _rmCU = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el, target, fmt){
+  if(!el) return;
+  if(_rmCU || !window.requestAnimationFrame){ el.textContent = fmt(target); return; }
+  var t0 = null;
+  function step(ts){
+    if(!t0) t0 = ts;
+    var p = Math.min(1, (ts - t0)/700), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(target * e);
+    if(p < 1) requestAnimationFrame(step); else el.textContent = fmt(target);
+  }
+  requestAnimationFrame(step);
+}
+countUp(document.querySelector('#card-pnl .val'), pnlNum, function(v){ return moneyID(v); });
+countUp(document.querySelector('#card-bal .val'), _balN, function(v){ return '$' + idn(v); });
 function irow(k,v,cls){ return '<div class="irow"><div class="k">'+k+'</div><div class="v '+(cls||'')+'">'+v+'</div></div>'; }
 document.getElementById('stats').innerHTML =
  '<h2>Info Lainnya</h2>'
@@ -364,6 +382,7 @@ function renderChart(){
   var chart=document.getElementById('chart');
   chart.setAttribute('viewBox','0 0 '+W+' '+H);
   var C=CC();
+  var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   chart.setAttribute('height',H);
   var f, startBal;
   if(_tf==='ALL'){ f=chronoAll; startBal=100; }
@@ -409,8 +428,8 @@ function renderChart(){
   }
   var pts=[[X(0),Y(eq[0])]];
   for(var i=1;i<eq.length;i++){ pts.push([X(i),Y(eq[i-1])]); pts.push([X(i),Y(eq[i])]); }
-  svg+='<polygon points="'+PL+','+(PT+ih)+' '+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+' '+(W-PR)+','+(PT+ih)+'" fill="url(#eqgrad)"/>';
-  svg+='<path d="M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+'" fill="none" stroke="'+LC+'" stroke-width="2" stroke-linejoin="round"/>';
+  svg+='<polygon class="eqfade" points="'+PL+','+(PT+ih)+' '+pts.map(function(p){return p[0].toFixed(1)+','+p[1].toFixed(1);}).join(' ')+' '+(W-PR)+','+(PT+ih)+'" fill="url(#eqgrad)"/>';
+  svg+='<path id="eqline" d="M'+pts.map(function(p){return p[0].toFixed(1)+' '+p[1].toFixed(1);}).join(' L')+'" fill="none" stroke="'+LC+'" stroke-width="2" stroke-linejoin="round"/>';
   var lastLblX=-1e9;
   function xlbl(x,txt){ if(x-lastLblX<40) return ''; lastLblX=x; return '<text x="'+x.toFixed(1)+'" y="'+(H-6)+'" fill="'+C.txt+'" font-size="10" text-anchor="middle">'+txt+'</text>'; }
   if(_tf==='ALL'){
@@ -439,14 +458,20 @@ function renderChart(){
   }
   /* Titik akhir: penanda nilai terkini + label nilainya. */
   var lx=X(eq.length-1), ly=Y(eq[eq.length-1]);
-  svg+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="7.5" fill="'+LC+'" opacity="0.22"/>'
-     +'<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3.5" fill="'+LC+'" stroke="'+C.dot+'" stroke-width="1.5"/>';
+  svg+='<circle cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="7.5" fill="'+LC+'" opacity="0.22">'
+     +(rm?'':'<animate attributeName="r" values="7.5;12;7.5" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.22;0.06;0.22" dur="2.4s" repeatCount="indefinite"/>')
+     +'</circle>'
+     +'<circle class="eqfade" style="animation-delay:.45s" cx="'+lx.toFixed(1)+'" cy="'+ly.toFixed(1)+'" r="3.5" fill="'+LC+'" stroke="'+C.dot+'" stroke-width="1.5"/>';
   var lvY = ly-14; if(lvY<10) lvY=ly+20;
   var lvTxt = '$'+idn(eq[eq.length-1]);
   var lvW = lvTxt.length*7.4+14;
-  svg+='<rect x="'+(W-2-lvW).toFixed(1)+'" y="'+(lvY-13.5).toFixed(1)+'" width="'+lvW.toFixed(1)+'" height="19" rx="5" fill="'+C.tagbg+'" stroke="'+C.grid+'"/>'
-     +'<text x="'+(W-9)+'" y="'+lvY.toFixed(1)+'" fill="'+LC+'" font-size="12.5" font-weight="800" text-anchor="end">'+lvTxt+'</text>';
+  svg+='<rect class="eqfade" style="animation-delay:.45s" x="'+(W-2-lvW).toFixed(1)+'" y="'+(lvY-13.5).toFixed(1)+'" width="'+lvW.toFixed(1)+'" height="19" rx="5" fill="'+C.tagbg+'" stroke="'+C.grid+'"/>'
+     +'<text class="eqfade" style="animation-delay:.45s" x="'+(W-9)+'" y="'+lvY.toFixed(1)+'" fill="'+LC+'" font-size="12.5" font-weight="800" text-anchor="end">'+lvTxt+'</text>';
   chart.innerHTML=svg;
+  if(!rm){
+    var line=chart.querySelector('#eqline');
+    if(line){ try{ var L=line.getTotalLength(); line.style.strokeDasharray=L; line.style.strokeDashoffset=L; line.getBoundingClientRect(); line.style.transition='stroke-dashoffset .7s ease'; line.style.strokeDashoffset='0'; }catch(e){} }
+  }
   var chg=eq[eq.length-1]-eq[0], pct=eq[0]? (chg/eq[0]*100):0;
   infoEl.innerHTML='Periode ini: <b class="'+(chg>=0?'pos':'neg')+'">'+moneyID(chg)+' ('+(chg>=0?'+':'−')+idn(Math.abs(pct),1)+'%)</b>'
     +' &nbsp;·&nbsp; Tertinggi $'+idn(rawMax)+' &nbsp;·&nbsp; Terendah $'+idn(rawMin);
