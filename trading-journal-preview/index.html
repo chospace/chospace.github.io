@@ -192,22 +192,10 @@ html{scroll-behavior:smooth}
 </div>
 </div>
 
-<div class="panel" id="disc-panel">
-  <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Disiplin Killzone</h2>
-  <div id="disc-body"></div>
-  <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Killzone mengikuti ICT (patokan jam New York), dikonversi ke WIB: musim panas AS (Mar–Okt) Asian 07–11 · London 13–16 · NY 18–21; musim dingin AS (Nov–Feb) geser +1 jam — Asian 08–12 · London 14–17 · NY 19–22. Overtrade = trade ke-2+ dalam sesi yang sama, atau dibuka di luar killzone — dihitung ulang dari jam entry di catatan, per definisi 27 Okt 2026 &amp; penyesuaian DST 8 Des 2026. <span id="disc-note"></span></p>
-</div>
-
-<div class="panel" id="sesi-panel">
-  <h2><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg> P&amp;L per Sesi</h2>
-  <div id="sesi-body"></div>
-  <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Berdasarkan sesi killzone saat entry, dari data yang sama dengan kartu Disiplin Killzone. Jendela killzone (WIB) mengikuti DST AS: musim panas — Asian 07–11, London 13–16, NY 18–21; musim dingin — Asian 08–12, London 14–17, NY 19–22. Trade di luar sesi tidak dihitung di sini — lihat baris Luar killzone di kartu Disiplin.</p>
-</div>
-
 <div class="panel table-wrap" id="riwayat">
   <h2>Riwayat & Statistik</h2>
   <div id="ttbar">
-    <button class="tfbtn active" data-tab="cal">Kalender</button><button class="tfbtn" data-tab="rows">Riwayat Trade</button><button class="tfbtn" data-tab="pairs">Per Pair</button><button class="tfbtn" data-tab="monthly">Bulanan</button>
+    <button class="tfbtn active" data-tab="cal">Kalender</button><button class="tfbtn" data-tab="rows">Riwayat Trade</button><button class="tfbtn" data-tab="pairs">Per Pair</button><button class="tfbtn" data-tab="monthly">Bulanan</button><button class="tfbtn" data-tab="disc">Disiplin</button><button class="tfbtn" data-tab="sesi">Per Sesi</button>
   </div>
   <div id="tab-rows" style="display:none">
   <table>
@@ -230,6 +218,14 @@ html{scroll-behavior:smooth}
   </div>
   <div id="tab-monthly" style="display:none">
     <div id="monthly-body" style="overflow-x:auto"></div>
+  </div>
+  <div id="tab-disc" style="display:none">
+    <div id="disc-body"></div>
+    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Killzone mengikuti ICT (patokan jam New York), dikonversi ke WIB: musim panas AS (Mar–Okt) Asian 07–11 · London 13–16 · NY 18–21; musim dingin AS (Nov–Feb) geser +1 jam — Asian 08–12 · London 14–17 · NY 19–22. Overtrade = trade ke-2+ dalam sesi yang sama, atau dibuka di luar killzone — dihitung ulang dari jam entry di catatan, per definisi 27 Okt 2026 &amp; penyesuaian DST 8 Des 2026. <span id="disc-note"></span></p>
+  </div>
+  <div id="tab-sesi" style="display:none">
+    <div id="sesi-body"></div>
+    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Berdasarkan sesi killzone saat entry, dari data yang sama dengan tab Disiplin. Jendela killzone (WIB) mengikuti DST AS: musim panas — Asian 07–11, London 13–16, NY 18–21; musim dingin — Asian 08–12, London 14–17, NY 19–22. Trade di luar sesi tidak dihitung di sini — lihat baris Luar killzone di tab Disiplin.</p>
   </div>
 </div>
 
@@ -589,7 +585,7 @@ document.querySelectorAll('#ttbar .tfbtn').forEach(function(b){
     document.querySelectorAll('#ttbar .tfbtn').forEach(function(x){ x.classList.remove('active'); });
     b.classList.add('active');
     var tab = b.getAttribute('data-tab');
-    ['rows','pairs','cal','monthly'].forEach(function(t){
+    ['rows','pairs','cal','monthly','disc','sesi'].forEach(function(t){
       document.getElementById('tab-'+t).style.display = tab === t ? '' : 'none';
     });
   });
