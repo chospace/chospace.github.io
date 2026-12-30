@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Ukulele Tuner Senar 4</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1ee;
+        --surface: #ffffff;
+        --surface-2: #e4eae4;
+        --ink: #16211b;
+        --muted: #5d6d63;
+        --line: #d3dcd3;
+        --accent: #b45f06;
+        --accent-soft: #f7e8d5;
+        --good: #12805c;
+        --good-soft: #d9f0e4;
+        --warn: #b45f06;
+        --bad: #c23b2e;
+        --needle: #16211b;
+        --shadow: 0 10px 30px rgba(22, 33, 27, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1512;
+          --surface: #182019;
+          --surface-2: #212b22;
+          --ink: #eef4ee;
+          --muted: #9db1a2;
+          --line: #2c3a2f;
+          --accent: #f0a24a;
+          --accent-soft: #3a2a16;
+          --good: #3fce97;
+          --good-soft: #14352a;
+          --warn: #f0a24a;
+          --bad: #ff7a6b;
+          --needle: #eef4ee;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Outfit", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button { font-family: inherit; cursor: pointer; min-height: 2.25rem; }
+      .wrap {
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 20px 16px 32px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      /* ---------- baris atas ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .tuning-label { font-size: 0.95rem; color: var(--muted); font-weight: 500; }
+      .tuning-label strong { color: var(--ink); font-weight: 700; letter-spacing: 0.04em; }
+      .segmented {
+        display: inline-flex;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .segmented button {
+        border: 0;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 6px 14px;
+        border-radius: 999px;
+        min-height: 36px;
+      }
+      .segmented button[aria-pressed="true"] {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+      }
+
+      /* ---------- panel meter ---------- */
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 18px 18px 20px;
+        text-align: center;
+        transition: border-color 0.25s ease, background 0.25s ease;
+      }
+      .panel.in-tune { border-color: var(--good); background: var(--good-soft); }
+      .gauge { width: 100%; max-width: 420px; margin: 0 auto; display: block; }
+      .gauge .tick { stroke: var(--line); stroke-width: 2; stroke-linecap: round; }
+      .gauge .tick.major { stroke: var(--muted); }
+      .gauge .zone { fill: none; stroke-width: 10; stroke-linecap: round; }
+      .gauge .zone-good { stroke: var(--good); opacity: 0.55; }
+      .gauge .zone-side { stroke: var(--line); }
+      .gauge text {
+        fill: var(--muted);
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 11px;
+      }
+      #needle {
+        stroke: var(--needle);
+        stroke-width: 3.5;
+        stroke-linecap: round;
+        transform-origin: 200px 168px;
+        transition: transform 0.09s linear;
+      }
+      #needleDot { fill: var(--needle); }
+      .panel.in-tune #needle { stroke: var(--good); }
+      .panel.in-tune #needleDot { fill: var(--good); }
+
+      .note-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 14px;
+        margin-top: -34px;
+      }
+      .note-name {
+        font-size: 4.6rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        min-width: 1.1em;
+      }
+      .panel.in-tune .note-name { color: var(--good); }
+      .note-name.idle { color: var(--muted); font-weight: 600; }
+      .note-meta { text-align: left; }
+      .note-freq {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 1.05rem;
+        font-weight: 600;
+      }
+      .note-cents {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+      .status {
+        margin-top: 10px;
+        font-size: 1.05rem;
+        font-weight: 600;
+        min-height: 1.5em;
+      }
+      .status.good { color: var(--good); }
+      .status.warn { color: var(--warn); }
+      .status.bad { color: var(--bad); }
+      .status.idle { color: var(--muted); font-weight: 500; }
+
+      .target-chip {
+        display: none;
+        margin: 10px auto 0;
+        align-items: center;
+        gap: 8px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 6px 8px 6px 14px;
+        font-size: 0.88rem;
+        font-weight: 600;
+        min-height: 36px;
+      }
+      .target-chip.show { display: inline-flex; }
+      .target-chip .x {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px; height: 24px;
+        border-radius: 50%;
+        background: var(--surface);
+        font-size: 0.95rem;
+        line-height: 1;
+      }
+
+      /* ---------- senar ---------- */
+      .strings {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+      }
+      .string-btn {
+        position: relative;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: 18px;
+        padding: 30px 6px 14px;
+        color: var(--ink);
+        overflow: hidden;
+        transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+      }
+      .string-btn:active { transform: scale(0.97); }
+      .string-btn::before {
+        /* garis senar vertikal */
+        content: "";
+        position: absolute;
+        top: 0; bottom: 0;
+        left: 50%;
+        width: var(--thickness, 2px);
+        transform: translateX(-50%);
+        background: linear-gradient(var(--muted), var(--line));
+        opacity: 0.55;
+      }
+      .string-btn .note {
+        position: relative;
+        display: block;
+        font-size: 2rem;
+        font-weight: 800;
+        line-height: 1.05;
+        background: var(--surface);
+        border-radius: 10px;
+        padding: 2px 0;
+        transition: background 0.2s ease;
+      }
+      .string-btn .meta {
+        position: relative;
+        display: block;
+        margin-top: 6px;
+        font-size: 0.78rem;
+        color: var(--muted);
+        font-weight: 500;
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 1px 0;
+        transition: background 0.2s ease;
+      }
+      .string-btn .meta .hz { font-family: "IBM Plex Mono", monospace; }
+      .string-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
+      .string-btn.selected .note,
+      .string-btn.selected .meta { background: var(--accent-soft); }
+      .string-btn.detected { border-color: var(--good); }
+      .string-btn.playing .note { color: var(--accent); }
+      @keyframes pluck {
+        0% { transform: translateX(-50%) scaleX(1); }
+        25% { transform: translateX(calc(-50% - 2px)) scaleX(1.6); }
+        55% { transform: translateX(calc(-50% + 2px)) scaleX(1.6); }
+        100% { transform: translateX(-50%) scaleX(1); }
+      }
+      .string-btn.playing::before { animation: pluck 0.45s ease; background: var(--accent); opacity: 0.9; }
+      @media (prefers-reduced-motion: reduce) {
+        .string-btn.playing::before { animation: none; }
+        #needle { transition: none; }
+      }
+
+      /* ---------- aksi ---------- */
+      .actions { display: flex; gap: 10px; }
+      .mic-btn {
+        flex: 1;
+        border: 0;
+        border-radius: 16px;
+        padding: 15px 18px;
+        font-size: 1.05rem;
+        font-weight: 700;
+        background: var(--ink);
+        color: var(--bg);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 54px;
+        white-space: nowrap;
+      }
+      .mic-btn .dot {
+        width: 10px; height: 10px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.85;
+        flex: none;
+      }
+      .mic-btn.listening { background: var(--bad); color: #fff; }
+      .mic-btn.listening .dot { animation: pulse 1.1s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+      @media (prefers-reduced-motion: reduce) {
+        .mic-btn.listening .dot { animation: none; }
+      }
+      .strum-btn {
+        border: 1.5px solid var(--line);
+        background: var(--surface);
+        color: var(--ink);
+        border-radius: 16px;
+        padding: 15px 18px;
+        font-size: 1rem;
+        font-weight: 600;
+        min-height: 54px;
+      }
+
+      .hint {
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.55;
+        margin: 2px 4px 0;
+      }
+      .hint strong { color: var(--ink); font-weight: 600; }
+      .mic-error {
+        display: none;
+        background: var(--accent-soft);
+        color: var(--accent);
+        border-radius: 14px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        line-height: 1.5;
+      }
+      .mic-error.show { display: block; }
+      .mic-error p { margin: 0 0 8px; }
+      .mic-error p:last-child { margin-bottom: 0; }
+      .mic-error ol { margin: 0; padding-left: 1.25em; }
+      .mic-error li { margin: 3px 0; }
+      .mic-btn:disabled { opacity: 0.65; cursor: wait; }
+
+      @media (min-width: 640px) {
+        .wrap { padding-top: 36px; }
+        .note-name { font-size: 5.4rem; }
+      }
+      @media (max-width: 380px) {
+        .string-btn .note { font-size: 1.7rem; }
+        .note-name { font-size: 3.8rem; }
+        .actions { flex-direction: column; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="topbar">
+        <div class="tuning-label">Stem standar <strong>G · C · E · A</strong></div>
+        <div class="segmented" role="group" aria-label="Jenis senar G">
+          <button type="button" id="gHigh" aria-pressed="true">G tinggi</button>
+          <button type="button" id="gLow" aria-pressed="false">G rendah</button>
+        </div>
+      </div>
+
+      <section class="panel" id="panel" aria-label="Meter nada">
+        <svg class="gauge" viewBox="0 0 400 196" role="img" aria-label="Jarum penunjuk selisih nada, dari minus 50 sampai plus 50 sen">
+          <!-- zona -->
+          <path class="zone zone-side" d="M 62.8 112.6 A 148 148 0 0 1 182.5 21" />
+          <path class="zone zone-good" d="M 182.5 21 A 148 148 0 0 1 217.5 21" />
+          <path class="zone zone-side" d="M 217.5 21 A 148 148 0 0 1 337.2 112.6" />
+          <!-- garis penanda, dibuat lewat skrip -->
+          <g id="ticks"></g>
+          <text x="48" y="112" text-anchor="middle">−50</text>
+          <text x="200" y="14" text-anchor="middle">0</text>
+          <text x="352" y="112" text-anchor="middle">+50</text>
+          <text x="66" y="132" text-anchor="middle">rendah</text>
+          <text x="334" y="132" text-anchor="middle">tinggi</text>
+          <line id="needle" x1="200" y1="168" x2="200" y2="44" />
+          <circle id="needleDot" cx="200" cy="168" r="8" />
+        </svg>
+
+        <div class="note-row">
+          <div class="note-name idle" id="noteName">♪</div>
+          <div class="note-meta">
+            <div class="note-freq" id="noteFreq">— Hz</div>
+            <div class="note-cents" id="noteCents">— sen</div>
+          </div>
+        </div>
+
+        <div class="status idle" id="status" aria-live="polite">Ketuk senar untuk dengar nadanya, atau nyalakan mikrofon.</div>
+
+        <button type="button" class="target-chip" id="targetChip" aria-label="Lepas kunci target, kembali ke deteksi otomatis">
+          <span id="targetChipText">Target terkunci</span>
+          <span class="x" aria-hidden="true">×</span>
+        </button>
+      </section>
+
+      <div class="strings" id="strings" role="group" aria-label="Pilih senar"></div>
+
+      <div class="actions">
+        <button type="button" class="mic-btn" id="micBtn" aria-pressed="false">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="micBtnText">Nyalakan mikrofon</span>
+        </button>
+        <button type="button" class="strum-btn" id="strumBtn">Petik semua</button>
+      </div>
+
+      <div class="mic-error" id="micError" role="alert"></div>
+
+      <p class="hint">
+        <strong>Cara pakai:</strong> ketuk senar untuk mendengar nada acuannya dan mengunci
+        target, lalu petik senar itu di ukulele dekat mikrofon. Jarum ke kiri berarti nada
+        terlalu rendah — kencangkan sedikit. Ke kanan berarti terlalu tinggi — kendurkan.
+        Pas kalau jarum di tengah dan panel menghijau.
+      </p>
+    </main>
+
+    <script>
+      "use strict";
+
+      var STRINGS = [
+        { note: "G", senar: 4, freq: 392.0, lowFreq: 196.0, thickness: 3 },
+        { note: "C", senar: 3, freq: 261.63, thickness: 3.5 },
+        { note: "E", senar: 2, freq: 329.63, thickness: 2.5 },
+        { note: "A", senar: 1, freq: 440.0, thickness: 2 }
+      ];
+
+      var lowG = false;
+      var lockedIndex = null;   // senar target yang dikunci manual
+      var detectedIndex = null; // senar terdekat dari bunyi mikrofon
+      var audioCtx = null;
+      var micStream = null;
+      var analyser = null;
+      var rafId = null;
+      var lastHeardAt = 0;
+      var freqHistory = [];
+      var shownCents = 0;
+      var hasReading = false;
+
+      var panel = document.getElementById("panel");
+      var needle = document.getElementById("needle");
+      var noteName = document.getElementById("noteName");
+      var noteFreq = document.getElementById("noteFreq");
+      var noteCents = document.getElementById("noteCents");
+      var statusEl = document.getElementById("status");
+      var stringsEl = document.getElementById("strings");
+      var micBtn = document.getElementById("micBtn");
+      var micBtnText = document.getElementById("micBtnText");
+      var micError = document.getElementById("micError");
+      var targetChip = document.getElementById("targetChip");
+      var targetChipText = document.getElementById("targetChipText");
+
+      function stringFreq(i) {
+        var s = STRINGS[i];
+        return i === 0 && lowG ? s.lowFreq : s.freq;
+      }
+
+      /* ---------- garis penanda meter ---------- */
+      (function buildTicks() {
+        var g = document.getElementById("ticks");
+        var ns = "http://www.w3.org/2000/svg";
+        for (var c = -50; c <= 50; c += 5) {
+          var angle = (c / 50) * 68; // derajat dari vertikal
+          var rad = (angle - 90) * Math.PI / 180;
+          var major = c % 25 === 0;
+          var r1 = major ? 128 : 136;
+          var r2 = 146;
+          var line = document.createElementNS(ns, "line");
+          line.setAttribute("x1", 200 + r1 * Math.cos(rad));
+          line.setAttribute("y1", 168 + r1 * Math.sin(rad));
+          line.setAttribute("x2", 200 + r2 * Math.cos(rad));
+          line.setAttribute("y2", 168 + r2 * Math.sin(rad));
+          line.setAttribute("class", major ? "tick major" : "tick");
+          g.appendChild(line);
+        }
+      })();
+
+      /* ---------- tombol senar ---------- */
+      var stringBtns = STRINGS.map(function (s, i) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "string-btn";
+        btn.style.setProperty("--thickness", s.thickness + "px");
+        btn.setAttribute("aria-label", "Senar " + s.senar + ", nada " + s.note + ". Ketuk untuk dengar nada acuan dan kunci target.");
+        btn.innerHTML =
+          '<span class="note">' + s.note + "</span>" +
+          '<span class="meta">Senar ' + s.senar + '<br><span class="hz"></span></span>';
+        btn.addEventListener("click", function () {
+          lockedIndex = i;
+          playPluck(stringFreq(i));
+          flashPlaying(i);
+          refreshStringStates();
+          if (!micStream) {
+            showTargetIdle(i);
+          }
+        });
+        stringsEl.appendChild(btn);
+        return btn;
+      });
+
+      function refreshHzLabels() {
+        stringBtns.forEach(function (btn, i) {
+          btn.querySelector(".hz").textContent =
+            Math.round(stringFreq(i) * 10) / 10 + " Hz";
+        });
+      }
+      refreshHzLabels();
+
+      function refreshStringStates() {
+        stringBtns.forEach(function (btn, i) {
+          btn.classList.toggle("selected", lockedIndex === i);
+          btn.classList.toggle("detected", detectedIndex === i && lockedIndex === null);
+        });
+        if (lockedIndex !== null) {
+          targetChipText.textContent =
+            "Target: senar " + STRINGS[lockedIndex].senar + " (" + STRINGS[lockedIndex].note + ") — ketuk untuk otomatis";
+          targetChip.classList.add("show");
+        } else {
+          targetChip.classList.remove("show");
+        }
+      }
+
+      targetChip.addEventListener("click", function () {
+        lockedIndex = null;
+        refreshStringStates();
+        if (!micStream) resetDisplay();
+      });
+
+      /* ---------- pilihan G tinggi / rendah ---------- */
+      var gHighBtn = document.getElementById("gHigh");
+      var gLowBtn = document.getElementById("gLow");
+      function setLowG(v) {
+        lowG = v;
+        gHighBtn.setAttribute("aria-pressed", String(!v));
+        gLowBtn.setAttribute("aria-pressed", String(v));
+        refreshHzLabels();
+        if (lockedIndex === 0 && !micStream) showTargetIdle(0);
+      }
+      gHighBtn.addEventListener("click", function () { setLowG(false); });
+      gLowBtn.addEventListener("click", function () { setLowG(true); });
+
+      /* ---------- suara petikan (Karplus–Strong) ---------- */
+      function ensureAudio() {
+        if (!audioCtx) {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playPluck(freq, when) {
+        var ctx = ensureAudio();
+        var sr = ctx.sampleRate;
+        var duration = 2.8;
+        var buffer = ctx.createBuffer(1, Math.floor(sr * duration), sr);
+        var data = buffer.getChannelData(0);
+        var period = Math.round(sr / freq);
+        for (var i = 0; i < period; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        // redam bunyi awal biar tidak terlalu kasar
+        for (var j = 1; j < period; j++) {
+          data[j] = 0.5 * (data[j] + data[j - 1]);
+        }
+        var decay = freq < 250 ? 0.9965 : 0.995;
+        for (var k = period; k < data.length; k++) {
+          var prev = k - period - 1 >= 0 ? data[k - period - 1] : data[k - period];
+          data[k] = decay * 0.5 * (data[k - period] + prev);
+        }
+        var src = ctx.createBufferSource();
+        src.buffer = buffer;
+        var gain = ctx.createGain();
+        gain.gain.value = 0.85;
+        src.connect(gain).connect(ctx.destination);
+        src.start(when || ctx.currentTime);
+      }
+
+      function flashPlaying(i) {
+        var btn = stringBtns[i];
+        btn.classList.remove("playing");
+        void btn.offsetWidth; // ulang animasi
+        btn.classList.add("playing");
+        setTimeout(function () { btn.classList.remove("playing"); }, 600);
+      }
+
+      document.getElementById("strumBtn").addEventListener("click", function () {
+        var ctx = ensureAudio();
+        STRINGS.forEach(function (s, i) {
+          playPluck(stringFreq(i), ctx.currentTime + i * 0.11);
+          setTimeout(function () { flashPlaying(i); }, i * 110);
+        });
+      });
+
+      /* ---------- tampilan ---------- */
+      function setNeedle(cents) {
+        var clamped = Math.max(-50, Math.min(50, cents));
+        var angle = (clamped / 50) * 68;
+        needle.style.transform = "rotate(" + angle + "deg)";
+      }
+
+      function resetDisplay() {
+        hasReading = false;
+        detectedIndex = null;
+        panel.classList.remove("in-tune");
+        noteName.textContent = "♪";
+        noteName.classList.add("idle");
+        noteFreq.textContent = "— Hz";
+        noteCents.textContent = "— sen";
+        setNeedle(0);
+        statusEl.className = "status idle";
+        statusEl.textContent = micStream
+          ? "Mendengarkan… petik satu senar."
+          : "Ketuk senar untuk dengar nadanya, atau nyalakan mikrofon.";
+        refreshStringStates();
+      }
+
+      function showTargetIdle(i) {
+        hasReading = false;
+        panel.classList.remove("in-tune");
+        noteName.textContent = STRINGS[i].note;
+        noteName.classList.remove("idle");
+        noteFreq.textContent = (Math.round(stringFreq(i) * 10) / 10) + " Hz";
+        noteCents.textContent = "target";
+        setNeedle(0);
+        statusEl.className = "status idle";
+        statusEl.textContent =
+          "Nada acuan senar " + STRINGS[i].senar + " (" + STRINGS[i].note +
+          "). Nyalakan mikrofon untuk mengecek stem.";
+      }
+
+      function showReading(freq) {
+        // tentukan senar target: yang dikunci, atau yang paling dekat
+        var target = lockedIndex;
+        if (target === null) {
+          var best = Infinity;
+          for (var i = 0; i < STRINGS.length; i++) {
+            var d = Math.abs(1200 * Math.log2(freq / stringFreq(i)));
+            if (d < best) { best = d; target = i; }
+          }
+          detectedIndex = target;
+        }
+        var cents = 1200 * Math.log2(freq / stringFreq(target));
+        shownCents = hasReading ? shownCents * 0.55 + cents * 0.45 : cents;
+        hasReading = true;
+
+        noteName.textContent = STRINGS[target].note;
+        noteName.classList.remove("idle");
+        noteFreq.textContent = (Math.round(freq * 10) / 10) + " Hz";
+        var rounded = Math.round(shownCents);
+        noteCents.textContent = (rounded > 0 ? "+" : "") + rounded + " sen";
+        setNeedle(shownCents);
+
+        var abs = Math.abs(shownCents);
+        panel.classList.toggle("in-tune", abs <= 5);
+        if (abs <= 5) {
+          statusEl.className = "status good";
+          statusEl.textContent = "Pas! Senar " + STRINGS[target].senar + " (" + STRINGS[target].note + ") sudah tepat.";
+        } else if (shownCents < 0) {
+          statusEl.className = "status " + (abs <= 15 ? "warn" : "bad");
+          statusEl.textContent = "Terlalu rendah — kencangkan senar " + STRINGS[target].senar + " sedikit.";
+        } else {
+          statusEl.className = "status " + (abs <= 15 ? "warn" : "bad");
+          statusEl.textContent = "Terlalu tinggi — kendurkan senar " + STRINGS[target].senar + " sedikit.";
+        }
+        refreshStringStates();
+      }
+
+      /* ---------- deteksi nada dari mikrofon ---------- */
+      function autoCorrelate(buf, sampleRate) {
+        var size = buf.length;
+        var rms = 0;
+        for (var i = 0; i < size; i++) rms += buf[i] * buf[i];
+        rms = Math.sqrt(rms / size);
+        if (rms < 0.008) return -1;
+
+        var minLag = Math.floor(sampleRate / 540); // di atas A 440 + margin
+        var maxLag = Math.min(Math.ceil(sampleRate / 150), size - 2); // di bawah G rendah 196 − margin
+
+        var bestLag = -1;
+        var bestCorr = 0;
+        var prevCorr = 1;
+        var foundPeak = false;
+
+        for (var lag = minLag; lag <= maxLag; lag++) {
+          var corr = 0;
+          var normA = 0;
+          var normB = 0;
+          for (var j = 0; j < size - lag; j++) {
+            corr += buf[j] * buf[j + lag];
+            normA += buf[j] * buf[j];
+            normB += buf[j + lag] * buf[j + lag];
+          }
+          var denom = Math.sqrt(normA * normB);
+          corr = denom > 0 ? corr / denom : 0;
+
+          if (corr > 0.9 && corr > prevCorr) {
+            foundPeak = true;
+            if (corr > bestCorr) { bestCorr = corr; bestLag = lag; }
+          } else if (foundPeak && corr < prevCorr) {
+            break; // puncak pertama yang kuat = nada dasar
+          }
+          prevCorr = corr;
+        }
+        if (bestLag === -1 || bestCorr < 0.85) return -1;
+
+        // interpolasi parabola untuk ketelitian sub-sampel
+        function corrAt(lag) {
+          var c = 0, a = 0, b = 0;
+          for (var j = 0; j < size - lag; j++) {
+            c += buf[j] * buf[j + lag];
+            a += buf[j] * buf[j];
+            b += buf[j + lag] * buf[j + lag];
+          }
+          var d = Math.sqrt(a * b);
+          return d > 0 ? c / d : 0;
+        }
+        var c0 = corrAt(bestLag - 1);
+        var c1 = corrAt(bestLag);
+        var c2 = corrAt(bestLag + 1);
+        var shift = 0;
+        var denomP = c0 - 2 * c1 + c2;
+        if (denomP !== 0) shift = 0.5 * (c0 - c2) / denomP;
+        return sampleRate / (bestLag + shift);
+      }
+
+      var lastDetectAt = 0;
+      function listenLoop(now) {
+        rafId = requestAnimationFrame(listenLoop);
+        if (!analyser || now - lastDetectAt < 45) return;
+        lastDetectAt = now;
+        var buf = new Float32Array(analyser.fftSize);
+        analyser.getFloatTimeDomainData(buf);
+        var freq = autoCorrelate(buf, audioCtx.sampleRate);
+        if (freq > 0) {
+          lastHeardAt = now;
+          freqHistory.push(freq);
+          if (freqHistory.length > 5) freqHistory.shift();
+          var sorted = freqHistory.slice().sort(function (a, b) { return a - b; });
+          var median = sorted[Math.floor(sorted.length / 2)];
+          showReading(median);
+        } else if (hasReading && now - lastHeardAt > 1400) {
+          freqHistory = [];
+          resetDisplay();
+        }
+      }
+
+      function stopMic() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = null;
+        if (micStream) {
+          micStream.getTracks().forEach(function (t) { t.stop(); });
+          micStream = null;
+        }
+        analyser = null;
+        micBtn.classList.remove("listening");
+        micBtn.setAttribute("aria-pressed", "false");
+        micBtnText.textContent = "Nyalakan mikrofon";
+        if (lockedIndex !== null) showTargetIdle(lockedIndex);
+        else resetDisplay();
+      }
+
+      function showMicError(err) {
+        var name = err && err.name ? err.name : "";
+        var html;
+        if (name === "NotAllowedError" || name === "SecurityError") {
+          html =
+            "<p><strong>Izin mikrofon ditolak browser.</strong> Halaman ini tidak bisa memaksa izin — harus diizinkan dari browsernya:</p>" +
+            "<ol>" +
+            "<li><strong>Di Brave/Chrome:</strong> ketuk ikon gembok (atau ikon setelan) di bilah alamat → Izin situs → Mikrofon → <strong>Izinkan</strong>, lalu muat ulang halaman dan ketuk lagi tombol mikrofon.</li>" +
+            "<li><strong>Di WhatsApp:</strong> browser bawaan WhatsApp memblokir mikrofon untuk halaman seperti ini. Ketuk menu ⋮ di pojok kanan atas → <strong>Buka di browser</strong> (Brave/Chrome), lalu izinkan mikrofon di sana.</li>" +
+            "<li>Masih ditolak? Cek setelan HP: Aplikasi → Brave → Izin → Mikrofon → Izinkan.</li>" +
+            "</ol>" +
+            "<p>Sementara itu, nada acuan tetap bisa didengar dengan mengetuk senar.</p>";
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          html = "<p><strong>Mikrofon tidak ditemukan</strong> di perangkat ini. Nada acuan tetap bisa didengar dengan mengetuk senar.</p>";
+        } else if (name === "NotReadableError" || name === "TrackStartError") {
+          html =
+            "<p><strong>Mikrofon sedang dipakai aplikasi lain</strong> (misalnya panggilan atau perekam suara). Tutup aplikasi itu, lalu ketuk lagi tombol mikrofon.</p>" +
+            "<p>Nada acuan tetap bisa didengar dengan mengetuk senar.</p>";
+        } else {
+          html =
+            "<p><strong>Mikrofon gagal dinyalakan</strong>" +
+            (name ? " (" + name + ")" : "") +
+            ". Coba muat ulang halaman, atau buka halaman ini langsung di Brave/Chrome (bukan dari dalam WhatsApp) lalu izinkan mikrofon.</p>" +
+            "<p>Nada acuan tetap bisa didengar dengan mengetuk senar.</p>";
+        }
+        micError.innerHTML = html;
+        micError.classList.add("show");
+      }
+
+      function onMicStream(stream) {
+        micStream = stream;
+        ensureAudio();
+        var source = audioCtx.createMediaStreamSource(stream);
+        analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 2048;
+        source.connect(analyser);
+        micBtn.disabled = false;
+        micBtn.classList.add("listening");
+        micBtn.setAttribute("aria-pressed", "true");
+        micBtnText.textContent = "Berhenti mendengarkan";
+        lastHeardAt = performance.now();
+        resetDisplay();
+        rafId = requestAnimationFrame(listenLoop);
+      }
+
+      function startMic() {
+        micError.classList.remove("show");
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micError.innerHTML =
+            "<p><strong>Browser ini tidak memberi akses mikrofon</strong> ke halaman ini — biasanya karena dibuka dari dalam aplikasi lain (misalnya WhatsApp). Ketuk menu ⋮ → <strong>Buka di browser</strong> (Brave/Chrome), lalu izinkan mikrofon di sana.</p>" +
+            "<p>Nada acuan tetap bisa didengar dengan mengetuk senar.</p>";
+          micError.classList.add("show");
+          return;
+        }
+        ensureAudio();
+        micBtn.disabled = true;
+        micBtnText.textContent = "Meminta izin mikrofon…";
+        // "ideal" bukan nilai pasti: sebagian HP/browser menolak mentah-mentah
+        // permintaan echoCancellation:false dsb. (OverconstrainedError),
+        // padahal mikrofonnya sendiri boleh dipakai.
+        navigator.mediaDevices
+          .getUserMedia({
+            audio: {
+              echoCancellation: { ideal: false },
+              noiseSuppression: { ideal: false },
+              autoGainControl: { ideal: false }
+            }
+          })
+          .then(onMicStream)
+          .catch(function (err) {
+            var name = err && err.name ? err.name : "";
+            if (name === "NotAllowedError" || name === "SecurityError") {
+              micBtn.disabled = false;
+              micBtnText.textContent = "Nyalakan mikrofon";
+              showMicError(err);
+              return;
+            }
+            // Permintaan detailnya yang ditolak, bukan izinnya:
+            // coba lagi dengan permintaan paling polos.
+            navigator.mediaDevices
+              .getUserMedia({ audio: true })
+              .then(onMicStream)
+              .catch(function (err2) {
+                micBtn.disabled = false;
+                micBtnText.textContent = "Nyalakan mikrofon";
+                showMicError(err2);
+              });
+          });
+      }
+
+      micBtn.addEventListener("click", function () {
+        if (micStream) stopMic();
+        else startMic();
+      });
+
+      resetDisplay();
+    </script>
+  </body>
+</html>
