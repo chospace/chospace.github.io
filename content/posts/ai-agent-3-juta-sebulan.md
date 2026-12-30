@@ -10,10 +10,9 @@ ShowReadingTime: true
 ShowBreadCrumbs: true
 ShowPostNavLinks: true
 ShowWordCount: true
-cover:
-  image: "/images/ai-agent-3-juta.webp"
-  alt: "Meja kerja malam hari, laptop menyala, kursi kosong"
 ---
+
+![Meja kerja malam hari, laptop menyala, kursi kosong](/images/ai-agent-3-juta.webp)
 
 Dulu standar gaji developer di Jakarta jelas. Fresh graduate sekitar Rp5 juta, junior Rp7–9 juta, pengalaman 1–2 tahun Rp10–15 juta, senior Rp15–25 juta.
 
